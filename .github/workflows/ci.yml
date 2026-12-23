@@ -13,7 +13,7 @@ jobs:
   verify-lean-and-oracle:
     name: Zero-Mathlib Lean 4.36.0 + leanchecker + AST Oracle
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,22 +29,24 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
 
-      - name: Build all Lean targets (LinearFrontier, Challenge, Solution, VerifyAxioms)
+      - name: Build Lean targets (memory-bounded sequential heavy kernel modules)
         run: |
+          lake build LinearFrontier.RatLog LinearFrontier.P1LinearReverseRank3Tensor LinearFrontier.P2aNonAbelianInfiniteAndGroups30 LinearFrontier.P3Tier8Rankin254Sweep LinearFrontier.P4PaleyCore LinearFrontier.P5AllDimShannonInfiniteAndC101 LinearFrontier.P6SheraliAdamsR3Separation LinearFrontier.P7WaiterClientAllKSatAndHilbertCube
+          lake build LinearFrontier.P2bHeisenbergF5Exact25
+          lake build LinearFrontier.P4aPaley557to593
+          lake build LinearFrontier.P4bPaley601to641
+          lake build LinearFrontier.P4cPaley653to677
+          lake build LinearFrontier.P4dPaley701to709
           lake build LinearFrontier Challenge Solution VerifyAxioms
 
-      - name: Audit #print axioms (strictly <= [propext, Classical.choice, Quot.sound])
+      - name: "Audit #print axioms (strictly <= [propext, Classical.choice, Quot.sound])"
         run: |
           lake env lean VerifyAxioms.lean
 
-      - name: Fresh independent kernel replay via leanchecker --fresh (parallel)
+      - name: Fresh independent kernel replay via leanchecker --fresh
         run: |
-          lake env leanchecker --fresh LinearFrontier &
-          PID1=$!
-          lake env leanchecker --fresh Solution &
-          PID2=$!
-          wait "$PID1"
-          wait "$PID2"
+          lake env leanchecker --fresh LinearFrontier
+          lake env leanchecker --fresh Solution
 
       - name: Run AST zero-float Python 3 oracle & live tamper test
         run: |
