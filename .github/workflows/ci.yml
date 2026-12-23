@@ -10,10 +10,112 @@ permissions:
   contents: read
 
 jobs:
-  verify-lean-and-oracle:
-    name: Zero-Mathlib Lean 4.36.0 + leanchecker + AST Oracle
+  core-pillars:
+    name: Core Pillars (RatLog, P1, P2a, P3, P4Core, P5, P6, P7) & Checksums
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA-256 manifest (CHECKSUMS.sha256)
+        run: sha256sum -c CHECKSUMS.sha256
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install elan & Lean v4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build 8 core zero-Mathlib modules
+        run: |
+          lake build \
+            LinearFrontier.RatLog \
+            LinearFrontier.P1LinearReverseRank3Tensor \
+            LinearFrontier.P2aNonAbelianInfiniteAndGroups30 \
+            LinearFrontier.P3Tier8Rankin254Sweep \
+            LinearFrontier.P4PaleyCore \
+            LinearFrontier.P5AllDimShannonInfiniteAndC101 \
+            LinearFrontier.P6SheraliAdamsR3Separation \
+            LinearFrontier.P7WaiterClientAllKSatAndHilbertCube
+
+      - name: Fresh independent kernel replay via leanchecker --fresh (8 core modules)
+        run: |
+          for mod in \
+            LinearFrontier.RatLog \
+            LinearFrontier.P1LinearReverseRank3Tensor \
+            LinearFrontier.P2aNonAbelianInfiniteAndGroups30 \
+            LinearFrontier.P3Tier8Rankin254Sweep \
+            LinearFrontier.P4PaleyCore \
+            LinearFrontier.P5AllDimShannonInfiniteAndC101 \
+            LinearFrontier.P6SheraliAdamsR3Separation \
+            LinearFrontier.P7WaiterClientAllKSatAndHilbertCube; do
+            echo "[leanchecker --fresh] $mod"
+            lake env leanchecker --fresh "$mod"
+          done
+
+      - name: Pack core build artifacts
+        run: tar -czf core-pillars.tar.gz .lake/build
+
+      - name: Upload core build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-core-pillars
+          path: core-pillars.tar.gz
+          retention-days: 1
+
+  heavy-modules:
+    name: Heavy Kernel Module (${{ matrix.mod }}) + leanchecker --fresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mod:
+          - P2bHeisenbergF5Exact25
+          - P4aPaley557to593
+          - P4bPaley601to641
+          - P4cPaley653to677
+          - P4dPaley701to709
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean v4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build LinearFrontier.${{ matrix.mod }}
+        run: lake build "LinearFrontier.${{ matrix.mod }}"
+
+      - name: Fresh independent kernel replay via leanchecker --fresh
+        run: lake env leanchecker --fresh "LinearFrontier.${{ matrix.mod }}"
+
+      - name: Pack LinearFrontier.${{ matrix.mod }} artifacts
+        run: |
+          tar -czf "mod-${{ matrix.mod }}.tar.gz" \
+            ".lake/build/lib/lean/LinearFrontier/${{ matrix.mod }}."* \
+            ".lake/build/ir/LinearFrontier/${{ matrix.mod }}."*
+
+      - name: Upload LinearFrontier.${{ matrix.mod }} artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.mod }}
+          path: mod-${{ matrix.mod }}.tar.gz
+          retention-days: 1
+
+  final-assembly:
+    name: Final Assembly, 75-Theorem Axiom Audit, leanchecker & AST Oracle
+    runs-on: ubuntu-latest
+    needs: [core-pillars, heavy-modules]
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,30 +131,34 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
 
-      - name: Build Lean targets (memory-bounded sequential heavy kernel modules)
-        run: |
-          lake build LinearFrontier.RatLog LinearFrontier.P1LinearReverseRank3Tensor LinearFrontier.P2aNonAbelianInfiniteAndGroups30 LinearFrontier.P3Tier8Rankin254Sweep LinearFrontier.P4PaleyCore LinearFrontier.P5AllDimShannonInfiniteAndC101 LinearFrontier.P6SheraliAdamsR3Separation LinearFrontier.P7WaiterClientAllKSatAndHilbertCube
-          lake build LinearFrontier.P2bHeisenbergF5Exact25
-          lake build LinearFrontier.P4aPaley557to593
-          lake build LinearFrontier.P4bPaley601to641
-          lake build LinearFrontier.P4cPaley653to677
-          lake build LinearFrontier.P4dPaley701to709
-          lake build LinearFrontier Challenge Solution VerifyAxioms
+      - name: Download all compiled artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ci_artifacts
 
-      - name: "Audit #print axioms (strictly <= [propext, Classical.choice, Quot.sound])"
+      - name: Restore compiled .lake/build tree
         run: |
-          lake env lean VerifyAxioms.lean
+          tar -xzf ci_artifacts/build-core-pillars/core-pillars.tar.gz
+          for f in ci_artifacts/build-P*/*.tar.gz; do
+            tar -xzf "$f"
+          done
+          ls -la .lake/build/lib/lean/LinearFrontier/*.olean
 
-      - name: Fresh independent kernel replay via leanchecker --fresh
+      - name: Build LinearFrontier, Challenge, Solution & VerifyAxioms
+        run: lake build LinearFrontier Challenge Solution VerifyAxioms
+
+      - name: "Audit #print axioms (75/75 strictly <= [propext, Classical.choice, Quot.sound])"
+        run: lake env lean VerifyAxioms.lean
+
+      - name: Replay top-level modules via independent leanchecker
         run: |
-          lake env leanchecker --fresh Solution
+          for mod in LinearFrontier Challenge Solution VerifyAxioms; do
+            echo "[leanchecker] $mod"
+            taskset -c 0 lake env leanchecker "$mod"
+          done
 
       - name: Run AST zero-float Python 3 oracle & live tamper test
-        run: |
-          python3 scripts/verify_linear_frontier.py --with-lean --tamper-test
+        run: python3 scripts/verify_linear_frontier.py --with-lean --tamper-test
 
-      - name: Verify SHA-256 manifest (if present)
-        run: |
-          if [ -f CHECKSUMS.sha256 ]; then
-            sha256sum -c CHECKSUMS.sha256
-          fi
+      - name: Verify SHA-256 manifest (CHECKSUMS.sha256)
+        run: sha256sum -c CHECKSUMS.sha256
