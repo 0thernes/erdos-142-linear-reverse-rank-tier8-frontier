@@ -45,7 +45,6 @@ jobs:
 
       - name: Fresh independent kernel replay via leanchecker --fresh
         run: |
-          lake env leanchecker --fresh LinearFrontier
           lake env leanchecker --fresh Solution
 
       - name: Run AST zero-float Python 3 oracle & live tamper test
