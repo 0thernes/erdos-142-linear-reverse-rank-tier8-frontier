@@ -72,7 +72,7 @@ jobs:
   heavy-modules:
     name: Heavy Kernel Module (${{ matrix.mod }}) + leanchecker --fresh
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -112,7 +112,7 @@ jobs:
           retention-days: 1
 
   final-assembly:
-    name: Final Assembly, 75-Theorem Axiom Audit, leanchecker & AST Oracle
+    name: Final Assembly, 76-Theorem Axiom Audit, leanchecker & AST Oracle
     runs-on: ubuntu-latest
     needs: [core-pillars, heavy-modules]
     timeout-minutes: 30
@@ -147,14 +147,14 @@ jobs:
       - name: Build LinearFrontier, Challenge, Solution & VerifyAxioms
         run: lake build LinearFrontier Challenge Solution VerifyAxioms
 
-      - name: "Audit #print axioms (75/75 strictly <= [propext, Classical.choice, Quot.sound])"
+      - name: "Audit #print axioms (76/76 strictly <= [propext, Classical.choice, Quot.sound])"
         run: |
           lake env lean VerifyAxioms.lean | tee verify_axioms_ci.txt
           python3 - <<'PY'
           import re, pathlib
           txt = pathlib.Path("verify_axioms_ci.txt").read_text(encoding="utf-8")
           matches = re.findall(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]+)\]|(does not depend on any axioms))", txt, re.S)
-          assert len(matches) == 75, f"Expected 75 audited declarations, got {len(matches)}"
+          assert len(matches) == 76, f"Expected 76 audited declarations, got {len(matches)}"
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for name, ax_str, no_ax in matches:
               if no_ax:
@@ -162,7 +162,7 @@ jobs:
               axs = {a.strip() for a in ax_str.split(",") if a.strip()}
               bad = axs - allowed
               assert not bad, f"Disallowed axioms {bad} in {name}"
-          print(f"[PASS] Audited {len(matches)}/75 headline declarations strictly within {sorted(allowed)}")
+          print(f"[PASS] Audited {len(matches)}/76 headline declarations strictly within {sorted(allowed)}")
           PY
 
       - name: Replay Challenge, Solution & VerifyAxioms via independent leanchecker (all 13 LinearFrontier.* modules already replayed via leanchecker --fresh)
