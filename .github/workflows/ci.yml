@@ -1,0 +1,57 @@
+name: Lean 4 Kernel & Oracle Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-lean-and-oracle:
+    name: Zero-Mathlib Lean 4.36.0 + leanchecker + AST Oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install elan & Lean v4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build all Lean targets (LinearFrontier, Challenge, Solution, VerifyAxioms)
+        run: |
+          lake build LinearFrontier Challenge Solution VerifyAxioms
+
+      - name: Audit #print axioms (strictly <= [propext, Classical.choice, Quot.sound])
+        run: |
+          lake env lean VerifyAxioms.lean
+
+      - name: Fresh independent kernel replay via leanchecker --fresh (parallel)
+        run: |
+          lake env leanchecker --fresh LinearFrontier &
+          PID1=$!
+          lake env leanchecker --fresh Solution &
+          PID2=$!
+          wait "$PID1"
+          wait "$PID2"
+
+      - name: Run AST zero-float Python 3 oracle & live tamper test
+        run: |
+          python3 scripts/verify_linear_frontier.py --with-lean --tamper-test
+
+      - name: Verify SHA-256 manifest (if present)
+        run: |
+          if [ -f CHECKSUMS.sha256 ]; then
+            sha256sum -c CHECKSUMS.sha256
+          fi

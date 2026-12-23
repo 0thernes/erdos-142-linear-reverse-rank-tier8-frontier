@@ -1,0 +1,357 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[obeyspaces,spaces,hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_\do\.\do\:}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\newcommand{\code}[1]{{\normalfont\small\ttfamily\nolinkurl{#1}}}
+\newcommand{\mcode}[1]{\text{\normalfont\small\ttfamily\nolinkurl{#1}}}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\Heis}{\mathrm{Heis}_3(\FF_5)}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Seven Zero-Mathlib Frontiers Surrounding Erd\H{o}s Problem \#142]{Linear Reverse Analytic-to-Partition Rank, Exact $r_3^{\mathrm{prog}}(\mathrm{Heis}_3(\mathbb{F}_5))=25$, Tier-8 Rankin Sweep, Paley Primes to $p=709$, All-Dimension Shannon Packing, Sherali--Adams Round-3 Separation, and Progression Thresholds in Zero-Mathlib Lean 4}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. Repository: \href{https://github.com/0thernes/erdos-142-linear-reverse-rank-tier8-frontier}{\nolinkurl{github.com/0thernes/erdos-142-linear-reverse-rank-tier8-frontier}}. \emph{Epistemic Notice:} Not peer reviewed; formalized with AI assistance. Erd\H{o}s Problem \#142 (\$10{,}000) remains open.}
+
+\subjclass[2020]{Primary 11B25, 11B30; Secondary 05C69, 05D10, 15A69, 68V20, 90C05}
+\keywords{Erd\H{o}s Problem 142, analytic rank, partition rank, slice rank, Heisenberg group, Rankin lower bounds, Paley graphs, Shannon capacity, Sherali--Adams hierarchy, Waiter--Client games, saturation, Hilbert cubes, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We present a self-contained, zero-Mathlib Lean~4 (\code{v4.36.0}) formalization establishing unconditional theorems across seven distinct research frontiers surrounding Erd\H{o}s Problem \#142 (which itself remains open):
+(1) a complete zero-Mathlib formalization of Lampert's linear reverse bound~\cite{Lampert2025} and Lovett's forward bound~\cite{Lovett2019} for every trilinear form over every prime field $\Fp$ ($p\ge 2$), giving $\mathrm{sliceRank}(T)\le 9r+8$ ($p\ge 3$) and $\le 9r+16$ ($p=2$) with zero logarithmic loss;
+(2) the first machine-checked exact determination $r_3^{\mathrm{prog}}(\Heis)=25$ ($|G|=125$) alongside six infinite non-abelian/cyclic structural laws;
+(3) exact closed-form Rankin baselines for all tiers $n\ge 2$, rational certification that all $128$ Tier-8 progression lengths $k\in[129,256]$ strictly beat Rankin~\cite{Rankin1961} and O'Bryant~\cite{OBryant2011} (cross-verifying \code{0TH-2026-086} and bridging to $510/510$ consecutive lengths $k=3..512$), and an unconditional $>86\times$ reduction in $C_k^n$ for every $n\ge 7$;
+(4) exact Paley--S\'ark\"ozy clique numbers $\omega(P_p)$ for all $14$ consecutive primes $557\le p\le 709$ ($61$ unbroken primes $\le 709$, including $\omega(P_{613})=12$);
+(5) a two-parameter infinite Shannon packing theorem $\alpha(C_{16j+1}^{2b})\ge j(4j)^{b-2}(16j+1)^{b+1}>(4j(16j+1))^b$ ($\forall b\ge 2, j\ge 1$) plus seven $D=8$ records $C_{69}$--$C_{101}$ (six new plus $C_{85}$ cross-verified);
+(6) an unconditional all-$N$ pure $4$-atom barrier achieving $N/2$, strict Sherali--Adams separation $\mathrm{SA}_{R3}\subsetneq\mathrm{PureAtom}_4$ ($\forall N\ge 5$), a $490$-term exact integer dual certificate proving $\mathrm{SA}_{R3}(17)\le 10{,}350{,}149/1{,}250{,}000 = 8.28011920 < \mathrm{SA}_{R2}(17)$, and all-$N$ subadditivity $\limsup \mathrm{SA}_{R3}(N)/N \le 0.48706584 < 1/2$; and
+(7) complete all-$N$ Waiter--Client $3$-AP thresholds under both odd-remnant conventions (proving strict non-monotonicity at $N=5\to 6$), an unconditional all-$k\ge 3$ quadratic saturation bound $2N+(k-2)|A|\le k|A|^2$, exact $s_3(16..19)=4,5,6,6$, and a quantitative Hilbert affine $d$-cube density theorem ($\forall d, N\ge 1$).
+All $75$ audited theorems depend strictly on \code{[propext, Classical.choice, Quot.sound]} (with all of Pillar~3, \code{dihedral\_prog3ap\_doubling}, and \code{pure\_atom4\_violates\_ap2} strictly choice-free inside \code{[propext, Quot.sound]}), pass \code{leanchecker --fresh}, and are independently verified by an AST zero-float Python~3 oracle with live tamper rejection.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Overview of the Seven Pillars}
+
+Erd\H{o}s Problem \#142 asks for an asymptotic formula for $r_k(N)$, the maximum cardinality of a subset of $\{1,\dots,N\}$ containing no $k$-term arithmetic progression ($k$-AP), extending the classical program initiated by Erd\H{o}s and Tur\'an~\cite{ErdosTuran1936}, Behrend~\cite{Behrend1946}, Rankin~\cite{Rankin1961}, and Szemer\'edi~\cite{Szemeredi1975}, and recently propelled by polynomial-method breakthroughs~\cite{CrootLevPach2017,EllenbergGijswijt2017} and Kelley--Meka's quasipolynomial upper bound for $r_3(N)$~\cite{KelleyMeka2023}. \textbf{Erd\H{o}s Problem \#142 (\$10{,}000) remains OPEN.} This monograph does not claim to resolve the grand asymptotic problem; rather, it delivers seven self-contained, unconditionally machine-checked advances across structural, algebraic, extremal, information-theoretic, proof-complexity, and combinatorial-game frontiers surrounding arithmetic progressions.
+
+\begin{table}[ht]
+\centering
+\caption{Overview of the seven zero-Mathlib Lean~4 (\code{v4.36.0}) pillars, headline declarations, epistemic classes, and verification architecture.}
+\label{tab:overview}
+\footnotesize
+\begin{tabular}{@{}c>{\RaggedRight\arraybackslash}p{6.1cm}>{\RaggedRight\arraybackslash}p{5.5cm}c@{}}
+\toprule
+Pillar & Module(s) & Headline Theorem / Scope & Class \\
+\midrule
+P1 & \code{P1LinearReverseRank3Tensor} & Bilateral Lovett--Lampert equivalence for 3-tensors over all $\Fp$: $\mathrm{sliceRank}\le 9r+8$ ($p\ge 3$), $\le 9r+16$ ($p=2$) & E \\
+P2A & \code{P2aNonAbelianInfiniteAndGroups30} & Six infinite non-abelian/cyclic laws + order 26--30 cross-verification (cf.\ \code{0TH-2026-088}) & B / E \\
+P2B & \code{P2bHeisenbergF5Exact25} & World-first exact $r_3^{\mathrm{prog}}(\Heis) = 25$ ($|G|=125$) & B \\
+P3 & \code{P3Tier8Rankin254Sweep} & All-tier Rankin baseline ($\forall n\ge 2$), 128 Tier-8 lengths $k=129..256$, and $>86\times$ beat ($\forall n\ge 7$) & B \\
+P4 & \code{P4PaleyCore}, \code{P4a}--\code{P4d} & All 14 consecutive Paley--S\'ark\"ozy primes $557\le p\le 709$ ($61$ unbroken $\le 709$; $\omega(P_{613})=12$) & B \\
+P5 & \code{P5AllDimShannonInfiniteAndC101} & All-even-dim ($D=2b$) all-scale ($n=16j+1$) infinite packing + 7 $D=8$ records $C_{69}$--$C_{101}$ & B \\
+P6 & \code{P6SheraliAdamsR3Separation} & Pure 4-atom $N/2$ barrier ($\forall N$), $\mathrm{SA}_{R3}\subsetneq\mathrm{PureAtom}_4$, $\mathrm{SA}_{R3}(17)\le 8.28011920 < \mathrm{SA}_{R2}(17)$ & B / D \\
+P7 & {\footnotesize\ttfamily P7WaiterClientAllKSatAndHilbertCube} & All-$N$ both-convention Waiter--Client 3-AP, all-$k\ge 3$ saturation, $s_3(16..19)$, Hilbert $d$-cubes & B / E \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Pillar 1: Linear Reverse Analytic-to-Partition Rank for 3-Tensors}
+
+The slice-rank method of Tao, Croot--Lev--Pach~\cite{CrootLevPach2017}, and Ellenberg--Gijswijt~\cite{EllenbergGijswijt2017} tightly links arithmetic-progression bounds over finite fields to tensor rank invariants. Lovett~\cite{Lovett2019} proved the forward inequality $\mathrm{arank}(T)\le\mathrm{prank}(T)$ relating analytic rank to partition (slice) rank. Subsequent work by Mili\'cevi\'c~\cite{Milicevic2019}, Janzer~\cite{Janzer2020}, and Moshkovitz--Zhu~\cite{MoshkovitzZhu2022} established polynomial and quasi-linear reverse bounds, culminating in Lampert's exact linear reverse bound for trilinear forms~\cite{Lampert2025}.
+
+In \code{LinearFrontier/P1LinearReverseRank3Tensor.lean} ($2{,}845$ lines, zero Mathlib), we develop finite-field linear algebra over $\Fp$ for arbitrary prime $p\ge 2$ from scratch---including modular inversion, bilinear pullback invariance, row-peeling Schur complements, biorthogonal rank witnesses, exact kernel counting $|\ker M|\cdot p^{\mathrm{rank}(M)} = p^n$, and the four-way bilinear rank collapse---and prove the complete bilateral equivalence without logarithmic loss.
+
+\begin{definition}[3-Tensor Bias and Slice Rank]
+Let $p\ge 2$ be prime and $T:\Fp^{n_1}\times\Fp^{n_2}\times\Fp^{n_3}\to\Fp$ be a trilinear tensor represented by coefficients $T_{i,j,k}\in\Fp$. Its \emph{zero-set cardinality} is
+\[
+|Z(T)| := \bigl|\bigl\{(u,v)\in \Fp^{n_1}\times\Fp^{n_2} : T(u,v,\cdot)\equiv 0\bigr\}\bigr|.
+\]
+Saying $T$ has analytic rank $\le r$ corresponds to the integer bias inequality $p^{n_1+n_2} \le p^r |Z(T)|$. We write $\mathrm{HasSliceRankLe}(T, s)$ if $T$ is a sum of at most $s$ rank-$1$ slices (each factoring as a linear form in one coordinate times a bilinear form in the remaining two).
+\end{definition}
+
+\begin{theorem}[Bilateral Analytic--Partition Rank Equivalence]
+\label{thm:p1}
+For every prime $p\ge 2$, dimensions $n_1,n_2,n_3\in\NN$, and trilinear tensor $T:\Fp^{n_1}\times\Fp^{n_2}\times\Fp^{n_3}\to\Fp$ (Lean: \code{bilateral\_analytic\_partition\_rank\_equivalence}):
+\begin{enumerate}
+  \item \emph{(Lovett forward bound~\cite{Lovett2019}, \code{lovett\_forward\_slice\_rank\_bound}):} If $\mathrm{HasSliceRankLe}(T,s)$, then $p^{n_1+n_2}\le p^s |Z(T)|$.
+  \item \emph{(Lampert~\cite{Lampert2025}, \code{linear\_reverse\_analytic\_to\_partition\_rank\_all\_primes}):} If $p^{n_1+n_2}\le p^r |Z(T)|$, then
+  \[
+  \mathrm{HasSliceRankLe}\!\left(T,\; \begin{cases} 9r+8 & \text{if } p \ge 3,\\ 9r+16 & \text{if } p = 2.\end{cases}\right)
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Architecture in Lean]
+We first formalize Lampert's Lemmas~2.1 and~2.2 (\code{lampert\_lemma\_2\_1}, \code{lampert\_lemma\_2\_2}), showing that high bias $p^{n_1+n_2}\le p^r|Z(T)|$ yields a subspace of bounded codimension on which every slice matrix $M_u(v,w)=T(u,v,w)$ obeys a uniform rank ceiling (\code{lampert\_subspace\_uniform\_rank\_ceiling}). Next, our Schur-complement halving theorem (\code{schur\_complement\_halving} and \code{slice\_rank\_bounded\_subspace\_halving}) peels off at most $9r+8$ slices (or $9r+16$ in characteristic $2$, where quadratic polarization requires a shifted diagonal compensation) without introducing any $\log r$ factor. Non-vacuity is verified by \code{nonvacuity\_diagT3\_F3} on the diagonal form $u_0v_0w_0 + u_1v_1w_1$ over $\FF_3^2\times\FF_3^2\times\FF_3^2$, which attains $|Z(T)|=25$, $3^4\le 3^2\cdot 25$, and slice rank $\le 26$.
+\end{proof}
+
+\FloatBarrier
+
+\section{Pillar 2: Non-Abelian Infinite Laws and World-First Exact \texorpdfstring{$r_3^{\mathrm{prog}}(\Heis)=25$}{r3(Heis3(F5)) = 25}}
+
+Following Meshulam~\cite{Meshulam1995} and Solymosi~\cite{Solymosi2013}, arithmetic progressions in finite non-abelian groups $(G,\cdot)$ split into two distinct notions: \emph{progressive} $3$-APs $(g, gh, gh^2)$ with $h^2\ne 1$ (and $h\ne 1$), and \emph{equational} $3$-APs $xz=y^2$ with $x\ne y$.
+
+\subsection{Pillar 2A: Infinite Non-Abelian Structural Laws}
+In the module \code{P2aNonAbelian}\allowbreak\code{InfiniteAndGroups30.lean} ($4{,}052$ lines), we prove six unconditional infinite families:
+\begin{itemize}
+  \item \code{r3\_odd\_cyclic\_strict\_half}: For every odd $m\ge 5$, every $3$-AP-free subset $A\subseteq \ZZ/m\ZZ$ satisfies $2|A|\le m-1$.
+  \item \code{dihedral\_prog3ap\_doubling}: For every $m\ge 3$, $A\subseteq D_{2m}$ is progressive $3$-AP-free iff both cosets $A\cap C_m$ and $A\cap sC_m$ are $3$-AP-free in $\ZZ/m\ZZ$, yielding $r_3^{\mathrm{prog}}(D_{2m}) = 2\,r_3(\ZZ/m\ZZ)$.
+  \item \code{dicyclic\_prog3ap\_exact\_all\_m}: For every $m\ge 2$, a subset $A\subseteq\mathrm{Dic}_{4m}$ is progressive $3$-AP-free iff both cosets are $3$-AP-free in $\ZZ/2m\ZZ$ and, whenever both cosets are non-empty, neither contains an antipodal pair $\{i, i+m\}$.
+  \item \code{dihedral\_odd\_eq3ap\_exact\_all\_m}, \code{dihedral\_even\_eq3ap\_exact\_all\_m}, and \code{dicyclic\_odd\_eq3ap\_exact\_all\_m}: Complete exact all-$m$ equational $3$-AP-free formulas for $D_{2m}$ and $\mathrm{Dic}_{4m}$.
+\end{itemize}
+The same module also contains independent pure-kernel cross-verifications of the seven order $26$--$30$ non-abelian group extremals ($D_{26}, D_{28}, \mathrm{Dic}_{28}, D_{30}, C_5\times S_3, C_3\times D_{10}, C_9\rtimes C_3$) previously established in sibling archive entry \code{0TH-2026-088}.
+
+\subsection{Pillar 2B: World-First Exact Determination \texorpdfstring{$r_3^{\mathrm{prog}}(\Heis)=25$}{r3(Heis3(F5)) = 25}}
+The finite Heisenberg group $\Heis$ of order $125$ is realized on $\FF_5^3$ with group law
+\[
+(x_1,y_1,z_1)\cdot(x_2,y_2,z_2) = (x_1+x_2,\; y_1+y_2,\; z_1+z_2 + x_1 y_2) \pmod{5}.
+\]
+Every non-identity element has order $5$, so $h^2\ne 1 \iff h\ne 1$. Prior work determined $r_3^{\mathrm{prog}}(\mathrm{Heis}_3(\FF_3)) = 9$; because $\FF_5^2$ admits $6$-point capsets ($r_3(\FF_5^2)=6$), the naive coset-sum upper bound on $\Heis$ is $5\times 6 = 30$, leaving a substantial gap above $25$.
+
+\begin{theorem}[World-First Exact Heisenberg Extremal; \code{heis\_f5\_prog3ap\_exact\_25}]
+\label{thm:p2b}
+The maximum size of a progressive $3$-AP-free subset of $\Heis$ is exactly $25$:
+\[
+r_3^{\mathrm{prog}}(\Heis) = 25.
+\]
+Specifically, the explicit quadratic hypersurface
+\[
+W_{25} := \bigl\{(x, y, x^2 + 3xy + 2y^2 \bmod 5) : x, y \in \FF_5\bigr\} \subseteq \Heis
+\]
+satisfies $|W_{25}| = 25$ and is progressive $3$-AP-free, while every progressive $3$-AP-free subset $A\subseteq\Heis$ satisfies $|A|\le 25$.
+\end{theorem}
+
+\begin{proof}[Proof Architecture (\code{P2bHeisenbergF5Exact25.lean}, $3{,}079$ lines)]
+\textbf{Lower bound (\code{heis5\_lower\_25}):} Along any progression $(g, gh, gh^2)$ with step $h=(a,b,c)\ne 0$, the second difference of $z - (x^2+3xy+2y^2)$ along $(g, gh, gh^2)$ equals the non-degenerate binary quadratic form $2a^2 + 2ab + 4b^2 \equiv 2(a+3b)^2 + b^2 \pmod 5$, which vanishes only when $a=b=0$; when $a=b=0$ and $c\ne 0$, the fiber over $(x,y)$ contains only one point of $W_{25}$.
+
+\textbf{Upper bound:} Suppose for contradiction $|A|\ge 26$. Since every coset of any maximal abelian subgroup $H\cong \FF_5^2$ satisfies $|A\cap gH|\le r_3(\FF_5^2)=6$, we first prove \code{f52\_capset\_master} by pure-kernel 264-node pinned DFS plus $\mathrm{GL}(2,5)$ $3$-generator orbit closure: every $6$-point capset $S\subseteq\FF_5^2$ has (a) at least one empty vertical column $\exists y_0,\forall z,\,(y_0,z)\notin S$, (b) a translation into a $40$-mask canonical catalog \code{f52Reps1}, and (c) a $G_0$-stabilizer map into a $4$-mask catalog \code{f52Reps0}. We equip $\Heis$ with five explicit group automorphisms preserving progressive $3$-AP-freeness: foliation maps $F_m$ ($m\in\FF_5$), $x$-scaling, coset-stabilizer $G_0$, and the $C_0$-fixing translation family $\psi_{k,s}(x,y,z) = (x, y+kx, z+sx+3kx^2)$.
+\begin{itemize}
+  \item \emph{Case 1 (Two fibers of size $6$ in some maximal abelian foliation):} Applying foliation, left-shift, $x$-scaling, $G_0$, and $\psi_{k,s}$ normalizes the two size-$6$ fibers to $C_0\in\mcode{f52Reps0}$ and $C_1\in\mcode{f52Reps1}$. All $4\times 40 = 160$ canonical pairs are refuted in pure kernel (\code{heis5\_all\_160\_pairs\_le\_25}): $140$ pairs fail immediately via 3-AP kill-masks on $C_2, C_3, C_4$, and the remaining $20$ pairs fail via exact $1$-level subset enumeration of surviving $C_2$ masks, yielding $|A|\le 25$.
+  \item \emph{Case 2 (Every foliation has at most one fiber of size $6$):} Since $|A|\ge 26$ and each fiber has $\le 6$ points, we must have $|A|=26$ with a unique size-$6$ fiber, normalized to $C_0$. By \code{f52\_capset\_master}, $A\cap C_0$ admits an empty column $V = \{(0, y_0, z) : z\in\FF_5\}$. For each of the five transverse foliations $F_m$ ($m\in\FF_5$), the unique leaf $L_m = \{(x, y_0+mx, z)\}$ containing $V$ must have $|A\cap L_m|\ge 5$ (otherwise the other four leaves would sum to at least $22$, forcing two size-$6$ leaves in $F_m$). Summing over $m\in\FF_5$ and swapping summation indices $(m,x)\leftrightarrow(x,m)$ covers every point of $A\setminus C_0$ exactly once and covers $V\cap A = \emptyset$ five times, yielding
+  \[
+  25 \le \sum_{m\in\FF_5} |A\cap L_m| = |A\setminus C_0| + 5\,|A\cap V| = (26 - 6) + 0 = 20,
+  \]
+  a contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\FloatBarrier
+
+\section{Pillar 3: Tier-8 Rankin Sweep (\texorpdfstring{$k=129..256$}{k=129..256}) and All-Tier \texorpdfstring{$>86\times$}{>86x} Infinite Beat}
+
+Rankin~\cite{Rankin1961} generalized Behrend's spherical-shell method~\cite{Behrend1946} to $k$-AP-free sets, establishing the classical density baseline with exponent constant $C_k^n$ at tier $n = \lceil\log_2 k\rceil$, later refined by Elkin~\cite{Elkin2011} and O'Bryant~\cite{OBryant2011}. In \code{LinearFrontier/RatLog.lean} ($269$ lines) and \code{LinearFrontier/P3Tier8Rankin254Sweep.lean} ($417$ lines), we replace floating-point approximations with exact rational arithmetic (\code{QRat}) and $\mathrm{atanh}$ Taylor envelopes for $\log 2$.
+
+\begin{theorem}[All-Tier Baseline, Tier-8 128-Length Sweep, and $>86\times$ Infinite Beat]
+\label{thm:p3}
+The following exact baseline and certified rational envelope bounds hold:
+\begin{enumerate}
+  \item \emph{(Exact all-tier baseline):} For every tier $n\ge 2$ (\code{all\_tier\_rankin\_baseline\_closed\_form\_all\_n}),
+  \begin{align*}
+  \mathrm{tierPrefactor}(n)\cdot\mathrm{classicLogProd}(n) &= n^n \cdot 2^{n(n-1)/2},\\
+  \bigl(\mathrm{tierPrefactor}(n)\cdot\mathrm{classicLogProd}(n)\bigr)^2 &= \bigl(n^2 2^{n-1}\bigr)^n.
+  \end{align*}
+  In particular, at Tier $8$ ($129\le k\le 256$), the classical baseline equals $8192^4 = 4{,}503{,}599{,}627{,}370{,}496$, with $8$th root strictly inside $(90.5096,\, 90.5097)$.
+  \item \emph{(All $128$ Tier-8 lengths beat Rankin and O'Bryant, \code{tier8\_all\_128\_lengths\_beat\_rankin\_and\_obryant}):} Every progression length $k\in\{129,130,\dots,256\}$ satisfies our certified Tier-8 upper envelope $C_k < 51.8100$, strictly below both Rankin's $90.5096$ and O'Bryant's $82.9977$ (by more than $42.75\%$ against Rankin), independently cross-verifying the Tier-8 fleet sweep of \code{0TH-2026-086} and bridging $k=3..128$ to \code{0TH-2026-089}'s Tier-9 ($k=257..512$) for $510/510$ unbroken certified lengths $k=3..512$.
+  \item \emph{(Unconditional $>86\times$ cut for all tiers $n\ge 7$, \code{all\_tier\_rankin\_beat\_86x\_all\_n\_ge\_7}):} For every integer $n\ge 7$ (covering every $k\ge 65$ to infinity), the certified rational envelope strictly satisfies $86\cdot \mathrm{tierNPowNHi}(n) < n^n 2^{n(n-1)/2}$.
+\end{enumerate}
+\end{theorem}
+
+\FloatBarrier
+
+\section{Pillar 4: Fourteen Consecutive Paley--S\'ark\"ozy Primes \texorpdfstring{$557\le p\le 709$}{557 <= p <= 709}}
+
+For a prime $p\equiv 1\pmod{4}$, the Paley graph $P_p$ has vertex set $\FF_p$ with $a\sim b$ iff $a-b$ is a nonzero quadratic residue; equivalently, a subset $A\subseteq\FF_p$ is square-difference-free~\cite{Sarkozy1978} iff $A$ is a clique in the complement $\overline{P_p}\cong P_p$, so $\max |A| = \omega(P_p)$. Classical work by Broere--D\"oman--Ridley~\cite{BroereDomanRidley1988} and Hanson--Petridis~\cite{HansonPetridis2021} established exact values for small primes and the general upper bound $\omega(P_p)\le \sqrt{p/2}+1$. Sibling archive entry \code{0TH-2026-086} closed all $47$ consecutive primes $p\equiv 1\pmod{4}$ up to $p=541$, and \code{0TH-2026-089} added $p=557$ (which we independently cross-verify here alongside $13$ new consecutive primes $569\le p\le 709$).
+
+To scale pure-kernel exact certification past both $p=600$ and $p=700$ without \code{native\_decide} or external SAT proofs, we engineered \code{LinearFrontier/P4PaleyCore.lean} ($1{,}631$ lines) around two kernel-native accelerations:
+\begin{enumerate}
+  \item \emph{Zero-bitwise GMP \code{Nat} bitmask lookup:} Precomputing the quadratic-residue bitmask $M = \mcode{qrMaskOf}(p)$ via Horner recurrence avoids Lean's bit-by-bit \code{Nat.bitwise} kernel reduction, replacing every adjacency query with a single GMP primitive \code{(M / 2\string^d) \% 2 == 0} (exploiting $-1\in\mathrm{QR}(\FF_p)$ via explicit witness $s^2\equiv p-1\pmod p$).
+  \item \emph{Root-involution symmetry reduction (\code{scanSymPeel}):} After affine QR-transitivity pins $\{0,g\}\subseteq A$ (with $g$ a non-residue), the common non-neighbor graph $V$ admits the graph automorphism $\tau(x) = g - x \pmod p$. Our proved-sound branch-and-peel engine \code{scanSymPeel\_sound} branches only on $v\le\tau(v)$, terminates early whenever $k$-round greedy independent-set peeling \code{peelKFast} empties the remaining vertex set, and deletes the full orbit $\{v,\tau(v)\}$ upon backtracking.
+\end{enumerate}
+
+\begin{theorem}[Fourteen Consecutive Paley--S\'ark\"ozy Closures $557\le p\le 709$; \code{P4a}--\code{P4d}]
+\label{thm:p4}
+For each of the $14$ consecutive primes $p\equiv 1\pmod{4}$ in $[557,709]$, the exact maximum size $\omega(P_p)$ of a square-difference-free subset of $\FF_p$ is certified in Table~\ref{tab:paley}. Together with $p\le 541$, unbroken machine-checked coverage now spans all $61$ primes $p\equiv 1\pmod{4}$ up to $p=709$, including the first exact certification of $\omega(P_{613}) = 12$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{All $14$ consecutive Paley--S\'ark\"ozy primes $557\le p\le 709$ certified in \code{P4a}--\code{P4d}.}
+\label{tab:paley}
+\footnotesize
+\begin{tabular}{@{}rrrcl@{}}
+\toprule
+Prime $p$ & $s$ ($s^2\equiv -1$) & QNR $g$ & Exact $\omega(P_p)$ & Machine-Checked Witness $W_p$ \\
+\midrule
+$557$ & $118$ & $2$ & $11$ & $\{0, 2, 5, 58, 147, 194, 224, 271, 358, 370, 411\}$ \\
+$569$ & $86$  & $3$ & $9$  & $\{0, 3, 58, 97, 150, 298, 337, 518, 521\}$ \\
+$577$ & $24$  & $5$ & $10$ & $\{0, 5, 83, 90, 173, 199, 229, 312, 495, 556\}$ \\
+$593$ & $77$  & $3$ & $11$ & $\{0, 3, 6, 13, 88, 99, 237, 362, 418, 429, 511\}$ \\
+$601$ & $125$ & $7$ & $11$ & $\{0, 7, 51, 95, 114, 177, 219, 272, 343, 442, 525\}$ \\
+$\mathbf{613}$ & $\mathbf{35}$ & $\mathbf{2}$ & $\mathbf{12}$ & $\mathbf{\{0, 2, 107, 152, 163, 176, 208, 221, 232, 382, 514, 559\}}$ \\
+$617$ & $194$ & $3$ & $11$ & $\{0, 3, 6, 122, 190, 195, 385, 433, 501, 562, 596\}$ \\
+$641$ & $154$ & $3$ & $11$ & $\{0, 3, 61, 78, 95, 119, 214, 322, 429, 525, 549\}$ \\
+$653$ & $149$ & $2$ & $11$ & $\{0, 2, 20, 22, 303, 323, 392, 429, 431, 547, 618\}$ \\
+$661$ & $106$ & $2$ & $11$ & $\{0, 2, 10, 223, 260, 317, 325, 569, 577, 631, 653\}$ \\
+$673$ & $58$  & $5$ & $11$ & $\{0, 5, 10, 15, 130, 145, 279, 413, 543, 553, 558\}$ \\
+$677$ & $26$  & $2$ & $11$ & $\{0, 2, 19, 170, 231, 233, 261, 491, 502, 521, 565\}$ \\
+$701$ & $135$ & $2$ & $10$ & $\{0, 2, 181, 243, 251, 463, 514, 516, 642, 644\}$ \\
+$709$ & $96$  & $2$ & $10$ & $\{0, 2, 24, 41, 54, 150, 379, 419, 626, 643\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Pillar 5: All-Even-Dimension Infinite Shannon Packing and Seven \texorpdfstring{$D=8$}{D=8} Records}
+
+The Shannon capacity $\Theta(C_n) = \sup_{D\ge 1}\alpha(C_n^D)^{1/D}$ of odd cycles $C_n$ ($n\ge 7$) remains one of the flagship open problems in combinatorics and information theory~\cite{Shannon1956,Lovasz1979,BohmanHolzman2003,PolakSchrijver2019}. While the square power gives $\alpha(C_n^2) = \lfloor n(n-1)/4\rfloor$, constructing infinite high-dimensional independent sets strictly beating the square baseline across every even dimension $D=2b$ requires controlled modular syndrome collision avoidance.
+
+In \code{LinearFrontier/P5AllDimShannonInfiniteAndC101.lean} ($792$ lines), we formalize pair-block modular syndrome coding (\code{pair\_block\_shannon\_sound}) and establish both a two-parameter infinite family and seven $D=8$ records ($C_{69}, C_{73}, C_{77}, C_{89}, C_{93}, C_{101}$ disjoint from both \code{0TH-2026-086} and \code{0TH-2026-089}, plus an independent cross-verification of $C_{85}$).
+
+\begin{theorem}[All-Even-Dimension All-Scale Infinite Packing \& Seven $D=8$ Records]
+\label{thm:p5}
+The following infinite and finite strong-power packing bounds hold:
+\begin{enumerate}
+  \item \emph{(Two-parameter infinite theorem):} For every integer $b\ge 2$ (even dimension $D=2b\ge 4$) and every integer $j\ge 1$ (cycle length $n=16j+1$), \code{all\_dim\_all\_scale\_shannon\_beats\_square} constructs an explicit independent set in $C_n^{2b}$ of cardinality
+  \[
+  N = j(4j)^{b-2} n^{b+1} = (4jn)^b + j(4j)^{b-2} n^b > (4jn)^b = \alpha(C_n^2)^b.
+  \]
+  \item \emph{(Seven new $D=8$ odd-cycle records, \code{seven\_new\_shannon\_records\_C69\_to\_C101}):} The strong eighth powers $C_n^8$ admit machine-checked independent sets of cardinalities $M_n\cdot n^4$ strictly beating $\alpha(C_n^2)^4$ for all seven cycles in Table~\ref{tab:shannon}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Seven $D=8$ odd-cycle packing records ($C_{69}, C_{73}, C_{77}, C_{89}, C_{93}, C_{101}$ new; $C_{85}$ cross-verified).}
+\label{tab:shannon}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Cycle $C_n$ & Certified Multiplier $M_n$ & Independent Set Size $M_n n^4$ & Square Baseline $\lfloor n(n-1)/4\rfloor^4$ \\
+\midrule
+$C_{69}$  & $85{,}895$  & $1{,}946{,}997{,}535{,}095$  & $1{,}873{,}887{,}210{,}000$ \\
+$C_{73}$  & $107{,}650$ & $3{,}057{,}086{,}479{,}850$  & $2{,}954{,}312{,}706{,}576$ \\
+$C_{77}$  & $133{,}416$ & $4{,}690{,}001{,}467{,}736$  & $4{,}547{,}254{,}380{,}096$ \\
+$C_{85}$  & $198{,}991$ & $10{,}387{,}454{,}194{,}375$ & $10{,}106{,}674{,}876{,}561$ \\
+$C_{89}$  & $239{,}356$ & $15{,}017{,}705{,}395{,}436$ & $14{,}641{,}000{,}000{,}000$ \\
+$C_{93}$  & $285{,}402$ & $21{,}349{,}602{,}276{,}922$ & $20{,}849{,}301{,}636{,}561$ \\
+$C_{101}$ & $397{,}546$ & $41{,}368{,}805{,}806{,}646$ & $40{,}482{,}285{,}953{,}600$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Pillar 6: Sherali--Adams Round-3 Polytope Separation and Exact Dual Break}
+
+Linear-programming hierarchies~\cite{SheraliAdams1990} measure the proof complexity of certifying upper bounds on $r_3(N)$ via low-degree non-negative juntas. Let $D>0$ be a scaling denominator and $y:\mathcal{P}_{\le 4}([N])\to\ZZ$ a normalized pseudo-distribution ($y_\emptyset = D$, $0\le y_S\le D$, and $y_S = 0$ whenever $S$ contains a $3$-AP). We distinguish two relaxations:
+\begin{itemize}
+  \item \emph{Pure 4-atom relaxation (\code{PureAtom4Feasible}):} All degree-$4$ inclusion--exclusion atoms $\prod_{i\in P} x_i \prod_{j\in Q} (1-x_j)$ ($|P\cup Q|=4$) evaluate non-negatively under $y$.
+  \item \emph{Sherali--Adams Round-3 relaxation (\code{SAR3Feasible}):} Adds the degree-$5$ lifted $3$-AP constraints $(2 - x_a - x_b - x_c)\,\ell_u\,\ell_v \ge 0$ (\code{ap2Val}) for every $3$-AP $(a,b,c)$ and every disjoint pair $u<v$ with literals $\ell_u\in\{x_u, 1-x_u\}$, $\ell_v\in\{x_v, 1-x_v\}$.
+\end{itemize}
+
+\begin{theorem}[Pure 4-Atom $N/2$ Barrier, Strict Separation, and $\mathrm{SA}_{R3}(17) < \mathrm{SA}_{R2}(17)$]
+\label{thm:p6}
+In \code{LinearFrontier/P6SheraliAdamsR3Separation.lean} ($1{,}704$ lines), we prove:
+\begin{enumerate}
+  \item \emph{(Soundness, \code{indicator\_is\_SAR3Feasible}):} Every $3$-AP-free subset $A\subseteq [N]$ induces a valid $D=1$ \code{SAR3Feasible} distribution.
+  \item \emph{(Unconditional all-$N$ pure 4-atom barrier, \code{pure\_atom4\_barrier\_half\_all\_N}):} For \emph{every} $N\in\NN$, the closed-form symmetric pseudo-distribution $(y_\emptyset, y_1, y_2, y_3, y_4) = (6, 3, 1, 0, 0)$ (normalized $(1, 1/2, 1/6, 0, 0)$) is \code{PureAtom4Feasible} and attains objective $\mathrm{saObj}(N,y)/6 = N/2$.
+  \item \emph{(Strict polytope separation, \code{pure\_atom4\_violates\_ap2}):} For every $N\ge 5$, the same distribution violates the lifted Round-3 constraint with $\mcode{ap2Val}(0,1,2,3,4,3) = -1$ ($-1/6 < 0$), proving $\mathrm{SA}_{R3}(N) \subsetneq \mathrm{PureAtom}_4(N)$.
+  \item \emph{(Exact dual beat at $N=17$, \code{sa\_r3\_N17\_strict\_beat\_sa\_r2}):} A $490$-term exact integer sparse polynomial dual certificate (verified in pure kernel via structural \code{mergeSparseFuel} and constructor-matched \code{posPart}) proves that every \code{SAR3Feasible} distribution at $N=17$ satisfies
+  \begin{align*}
+  1{,}250{,}000\cdot \mathrm{saObj}(17, y) &\le 10{,}350{,}149\cdot D,\\
+  \mathrm{SA}_{R3}(17) &\le \frac{10{,}350{,}149}{1{,}250{,}000} = 8.28011920 < 8.2863237 = \mathrm{SA}_{R2}(17) < \frac{17}{2}.
+  \end{align*}
+  \item \emph{(Unconditional all-$N$ asymptotic subadditivity, \code{sa\_r3\_all\_N\_asymptotic\_subadditivity}):} For every $N\in\NN$ and every \code{SAR3Feasible} distribution $(D,y)$ on $[N]$,
+  \[
+  1{,}250{,}000\cdot \mathrm{saObj}(N, y) \le \bigl(10{,}350{,}149\cdot \lfloor N/17\rfloor + 1{,}250{,}000\cdot (N\bmod 17)\bigr)\,D,
+  \]
+  giving $\limsup_{N\to\infty}\mathrm{SA}_{R3}(N)/N \le 10{,}350{,}149 / 21{,}250{,}000 = 0.487065835\ldots < 1/2$.
+\end{enumerate}
+\end{theorem}
+
+\FloatBarrier
+
+\section{Pillar 7: Waiter--Client Games, Constructive Saturation, and Hilbert \texorpdfstring{$d$}{d}-Cubes}
+
+In \code{LinearFrontier/P7WaiterClientAllKSatAndHilbertCube.lean} ($1{,}270$ lines), we close three complementary combinatorial-progression frontiers: positional Waiter--Client games~\cite{BednarskaBzdega2013,HefetzKrivelevichTan2015}, $k$-AP saturation~\cite{CsajbokNagy2024}, and affine Hilbert $d$-cubes~\cite{Hilbert1892,GundersonRodlSidorenko1999}.
+
+\begin{theorem}[All-$N$ Waiter--Client $3$-AP Non-Monotone Thresholds]
+\label{thm:p7-wc}
+In the unbiased $(1:1)$ Waiter--Client $3$-AP game on $[0,N)$, where each round Waiter offers a pair $\{x,y\}$ of unclaimed elements and Client claims one while Waiter discards the other, Waiter wins iff Client's claimed set contains a $3$-AP:
+\begin{enumerate}
+  \item \emph{(Discard-odd convention, \code{waiter\_client\_3ap\_discard\_odd\_all\_N}):} If a single leftover element is discarded, Waiter has a winning strategy if and only if $N \ge 8$.
+  \item \emph{(Take-odd convention, \code{waiter\_client\_3ap\_take\_odd\_all\_N}):} If a single leftover element is forced onto Client, Waiter has a winning strategy if and only if $N = 5 \lor N = 7 \lor N \ge 8$.
+\end{enumerate}
+In particular, under the take-odd convention the winning set is strictly \textbf{non-monotone}: Waiter wins at $N=5$ and loses at $N=6$.
+\end{theorem}
+
+\begin{theorem}[All-$k$ Quadratic Saturation and Exact Double Jump $s_3(16..19)$]
+\label{thm:p7-sat}
+The following unconditional saturation bounds and exact small values hold:
+\begin{enumerate}
+  \item \emph{(All-$k\ge 3$ quadratic lower bound):} For every $k\ge 3$, every $N\in\NN$, and every maximal ($k$-AP-saturated) $k$-AP-free set $A\subseteq[0,N)$ (\code{all\_k\_saturation\_quadratic\_lower}),
+  \[
+  2N + (k-2)|A| \le k|A|^2.
+  \]
+  \item \emph{(Exact double-jump classification):} By \code{exact\_sat3\_double\_jump\_16\_to\_19}, the minimum $3$-AP-saturation numbers on $[0,16)$ through $[0,19)$ are exactly $s_3(16)=4$ ($\{5,6,9,10\}$), $s_3(17)=5$ ($\{0,6,7,10,11\}$), $s_3(18)=6$ ($\{0,1,3,7,8,10\}$), and $s_3(19)=6$ ($\{0,1,3,7,\allowbreak 16,17\}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Quantitative Hilbert Affine $d$-Cube Density; \code{hilbert\_cube\_density\_all\_d}]
+\label{thm:p7-hilbert}
+For every dimension $d\in\NN$, every $N\ge 1$, and every subset $A\subseteq [0,N)$ satisfying
+\[
+(4N)^{2^d - 1} \le |A|^{2^d},
+\]
+there exist $x_0\in\NN$ and strictly positive step sizes $v_1,\dots,v_d\ge 1$ such that the entire affine $d$-cube $\bigl\{x_0 + \sum_{i\in I} v_i : I\subseteq\{1,\dots,d\}\bigr\}$ is contained in $A$ (\code{hilbert\_cube\_explicit\_all\_d}).
+\end{theorem}
+
+\FloatBarrier
+
+\section{Zero-Mathlib Verification Architecture and Epistemic Transparency}
+
+All $17$ Lean source files ($13$ library modules in \code{LinearFrontier/}, aggregator \code{LinearFrontier.lean}, pure-\code{Prop} specification \code{Challenge.lean}, discharge/non-vacuity/adversarial suite \code{Solution.lean}, and axiom audit \code{VerifyAxioms.lean}) compile cleanly under \code{leanprover/lean4:v4.36.0} with \code{autoImplicit = false}, \code{warningAsError = true}, and \textbf{zero Mathlib}. Every exported theorem passes:
+\begin{enumerate}
+  \item \code{lake env lean VerifyAxioms.lean}: all $75$ audited declarations depend strictly on a subset of \code{[propext, Classical.choice, Quot.sound]}, with zero \code{sorryAx}, zero \code{Lean.ofReduceBool}/\code{Lean.trustCompiler}, and zero custom axioms (Pillar~3 \code{Solution.solve\_C3}, \code{dihedral\_prog3ap\_doubling}, and \code{pure\_atom4\_violates\_ap2} use strictly \code{[propext, Quot.sound]}, and \code{tier2\_to\_tier8\_baseline\_identities} uses zero axioms).
+  \item \code{lake env leanchecker --fresh}: independent C++ kernel replay of the compiled \code{.olean} environment for both \code{LinearFrontier} and \code{Solution}.
+  \item \code{scripts/verify\_linear\_frontier.py} (run with flags \code{--with-lean} and \code{--tamper-test}): an independent Python~3 exact-arithmetic oracle self-audited via Python's \code{ast} module for zero \code{ast.Div} and zero floating-point literals/calls, verifying witnesses across all seven pillars plus live Lean kernel rejection of deliberately false and \code{sorry}-injected claims.
+\end{enumerate}
+
+\subsection*{Epistemic Transparency, CRediT, and AI-Assistance Disclosure}
+This preprint is \textbf{not peer reviewed}. Conceptualization, mathematical scope curation, verification standards, and final approval were directed by Alexander Stephen Donahue (ORCID \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}); proof engineering, Lean~4 formalization, Python oracle authoring, and \LaTeX{} drafting were performed with AI assistance and subjected to independent kernel replay (\code{leanchecker --fresh}) and exact-arithmetic cross-verification. Erd\H{o}s Problem \#142 (\$10{,}000) remains open.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

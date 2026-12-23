@@ -1,0 +1,25 @@
+schema_version: 1
+name: "erdos-142-linear-reverse-rank-tier8-frontier"
+version: "1.0.0"
+archive_id: "0TH-2026-091"
+author:
+  name: "Alexander Stephen Donahue"
+  orcid: "0009-0006-8168-9648"
+  affiliation: "Independent Researcher, Spokane, Washington, USA"
+  email: "0_0@0thernes.art"
+  github: "0thernes"
+toolchain: "leanprover/lean4:v4.36.0"
+mathlib: false
+challenge_file: "Challenge.lean"
+solution_file: "Solution.lean"
+axioms_audit_file: "VerifyAxioms.lean"
+permitted_axioms:
+  - "propext"
+  - "Classical.choice"
+  - "Quot.sound"
+epistemic_status:
+  grand_problem: "Erdos Problem #142 ($10,000)"
+  grand_problem_status: "OPEN"
+  peer_reviewed: false
+  ai_assisted: true
+  scope: "Unconditional zero-Mathlib Lean 4 theorems across seven frontier pillars: (1) Lampert (2025) linear reverse analytic-to-partition rank <= 9r+8 (odd primes) / <= 9r+16 (all primes p >= 2) and Lovett (2019) bilateral equivalence for trilinear forms; (2) world-first exact r_3^{prog}(Heis_3(F_5)) = 25 (|G|=125), six infinite non-abelian/cyclic families, and order 26-30 cross-verification; (3) Tier-8 Rankin 128-length sweep k=129..256 (extending fleet coverage to 254/254 consecutive lengths k=3..256) and >86x all-tier infinite beat for every n >= 7; (4) 14 consecutive Paley-Sarkozy primes 557..709 (extending fleet coverage to 61 unbroken primes p <= 709, including world-first omega(P_613) = 12); (5) all-even-dimension (D=2b, b>=2) all-scale (n=16j+1, j>=1) infinite Shannon packing theorem plus 7 new D=8 odd-cycle records C_69..C_101; (6) Sherali-Adams Round-3 polytope separation SA_R3 != PureAtom4, unconditional all-N pure 4-atom N/2 barrier, exact dual bound SA_R3(17) <= 10350149/1250000 = 8.28011920 < SA_R2(17), and all-N subadditivity; (7) complete all-N both-convention Waiter-Client 3-AP non-monotone classifications, all-k>=3 constructive quadratic saturation 2N+(k-2)|A| <= k|A|^2, exact s_3(16..19) = 4,5,6,6 double jump, and quantitative Hilbert affine d-cube density for all d and N >= 1."

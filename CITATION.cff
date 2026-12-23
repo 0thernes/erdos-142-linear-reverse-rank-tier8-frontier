@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "Linear Reverse Analytic-to-Partition Rank for Trilinear Forms, Exact r3(Heis3(F5)) = 25, Tier-8 Rankin Sweep (k = 129..256), 14 Paley-Sarkozy Primes to p = 709, All-Dimension Infinite Shannon Packing, Sherali-Adams Round-3 Separation, and Waiter-Client / Saturation / Hilbert Cube Thresholds in Zero-Mathlib Lean 4"
+message: "If you use this Lean 4 formalization, oracle suite, or white paper, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos-142-linear-reverse-rank-tier8-frontier"
+url: "https://0thernes.art"
+license: "Apache-2.0"
+version: "1.0.0"
+date-released: "2026-12-23"
+keywords:
+  - "Erdos Problem 142"
+  - "analytic rank"
+  - "partition rank"
+  - "slice rank"
+  - "Heisenberg group"
+  - "Rankin lower bounds"
+  - "Paley graphs"
+  - "Shannon capacity"
+  - "Sherali-Adams hierarchy"
+  - "Waiter-Client games"
+  - "Hilbert cubes"
+  - "Lean 4"
