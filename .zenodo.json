@@ -1,0 +1,37 @@
+{
+  "title": "Linear Reverse Analytic-to-Partition Rank and Six Zero-Mathlib Frontiers for Erdos Problem #142: All-Prime Lampert Bounds (<=9r+8), Infinite Non-Abelian & Heis_3(F_5) Laws, All-Tier Rankin Closed Forms, 61st Consecutive Paley-Sarkozy Prime (p<=709), All-Even-Dimension Infinite Shannon Packing, Sherali-Adams Round-3 Separation (SA_R3(17)), Waiter-Client Non-Monotonicity, All-k Saturation, and Hilbert d-Cubes",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-23",
+  "version": "1.0.0",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, Washington, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "description": "Zero-Mathlib, zero-floating-point Lean 4.36.0 formalization (17 Lean files [15 proof], 16,723 lines [16,465 proof], 709 declarations / 441 theorems [308 public], 76/76 audited declarations strictly within [propext, Classical.choice, Quot.sound] with Pillar 3 Solution.solve_C3, dihedral_prog3ap_doubling, & pure_atom4_violates_ap2 choice-free and tier2_to_tier8_baseline_identities 0-axiom, 7/7 parallel Ubuntu CI #51335005263 GREEN with independent leanchecker --fresh replay across all 17 modules, sha256sum -c CHECKSUMS.sha256, AST zero-float zero-ast.Div Python oracle + live Lean kernel tamper rejection, 10-page 0-warning 0-overfull AMS-LaTeX monograph) across seven sovereign pillars completing 10/10 Wave-4 graduations: (1) complete zero-Mathlib Lean 4 formalization of Lampert (2025, Discrete Analysis 10.19086/da.145198) linear reverse analytic-to-partition rank for every trilinear 3-tensor over every prime field F_p (p >= 2): p^(n1+n2) <= p^r |Z(T)| implies sliceRank(T) <= 9r + 8 (odd primes p >= 3) and <= 9r + 16 (p = 2) with zero logarithmic loss (D = 1), paired with Lovett (2019) forward bound and non-vacuity on diagT3_F3; (2) six unconditional all-m infinite non-abelian/cyclic structural laws (r3_odd_cyclic_strict_half, choice-free dihedral_prog3ap_doubling r_3^prog(D_{2m}) = 2 r_3(Z/mZ), exact dicyclic_prog3ap_exact_all_m, equational D_{2m}/Dic_{4m} formulas) plus independent pure-kernel exact r_3^prog(Heis_3(F_5)) = 25 (corroborating 0TH-2026-091/093) and order 26-30 cross-verification (crediting 0TH-2026-088); (3) exact all-tier Rankin baseline closed form tierPrefactor(n)*classicLogProd(n) = n^n * 2^(n(n-1)/2) for all n >= 2 (0-axiom tier2_to_tier8_baseline_identities) plus choice-free QRat/atanh Tier-8 k=129..256 (C_k < 51.8100, cross-checking 0TH-2026-086) and >86x cut for all n >= 7; (4) proved-sound zero-bitwise GMP Nat-div/pow2 + root-involution tau(x)=g-x symmetry-peeling engine scanSymPeel certifying all 14 consecutive Paley-Sarkozy primes 557..709, pushing the unbroken fleet wall past 0TH-2026-093 (p=701) by certifying brand-new 61st consecutive prime omega(P_709) = 10 (witness {0,2,24,41,54,150,379,419,626,643}) alongside independent cross-verification of 557..701 including omega(P_613) = 12; (5) world-first two-parameter all-even-dimension (D = 2b, all b >= 2) all-scale (n = 16j + 1, all j >= 1) infinite Shannon packing theorem alpha(C_{16j+1}^{2b}) >= j*(4j)^(b-2)*(16j+1)^(b+1) > alpha(C_n^2)^b via pair-block modular syndrome coding (plus C_69..C_101 cross-checks, crediting sharper D=8 fleet records to 0TH-2026-087/089/093); (6) Sherali-Adams Round-3 hierarchy breakthroughs: unconditional all-N pure 4-atom N/2 barrier, choice-free strict polytope separation SA_R3 subsetneq PureAtom_4 (all N >= 5, AP-projection violation -1), 490-term exact integer dual SA_R3(17) <= 10,350,149/1,250,000 = 8.28011920 < 8.2863237 = SA_R2(17), and all-N subadditivity limsup SA_R3(N)/N <= 0.48706584 < 1/2; and (7) complete all-N unbiased (1:1) Waiter-Client 3-AP classifications under both odd-remnant conventions (discard-odd iff N >= 8 vs take-odd iff N in {5, 7} U [8, inf), proving strict non-monotonicity N = 5 -> N = 6!), universal all-k >= 3 constructive quadratic saturation 2N + (k-2)|A| <= k|A|^2 (for all k >= 3 and all N) + exact double jump s_3(16..19) = 4, 5, 6, 6, and quantitative Hilbert affine d-cube density (4N)^(2^d - 1) <= |A|^(2^d) for all d, N >= 1. AI-assisted independent research; not externally peer reviewed. Erdős Problem #142 remains open.",
+  "keywords": [
+    "Erdős Problem #142",
+    "progression-free sets",
+    "additive combinatorics",
+    "Lean 4",
+    "formal verification",
+    "0thernes 0TH-2026-094"
+  ],
+  "notes": "Master Research Archive ID: 0TH-2026-094 (https://github.com/0thernes/0thernes-research-archive). Independent research preprint; not externally peer reviewed; AI-assisted under human direction.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/0thernes/erdos-142-linear-reverse-rank-tier8-frontier/releases/tag/v1.0.0",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://archive.softwareheritage.org/swh:1:snp:55dbeb4be03186166f0cc9444efabee17889225e",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    }
+  ]
+}
